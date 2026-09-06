@@ -121,6 +121,9 @@ PrefabInstance:
       addedObject: {fileID: 7898041485385605384}
     - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: 5789b2f48fee5d44bba39b9eb1b336cb, type: 3}
       insertIndex: -1
+      addedObject: {fileID: 3707023875071379856}
+    - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: 5789b2f48fee5d44bba39b9eb1b336cb, type: 3}
+      insertIndex: -1
       addedObject: {fileID: 1053737368318095441}
   m_SourcePrefab: {fileID: 100100000, guid: 5789b2f48fee5d44bba39b9eb1b336cb, type: 3}
 --- !u!1 &1718648201939497287 stripped
@@ -190,6 +193,20 @@ BoxCollider:
   serializedVersion: 3
   m_Size: {x: 0.019021131, y: 0.03168745, z: 0.0020657477}
   m_Center: {x: 0, y: 0.0058437274, z: 0.0010328739}
+--- !u!114 &3707023875071379856
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1718648201939497287}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0c5adb0c06606094fa6a1b5c99d01778, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::ThrownItemDamage
+  carryable: {fileID: 1053737368318095441}
+  itemCollider: {fileID: 7898041485385605384}
 --- !u!114 &1053737368318095441
 MonoBehaviour:
   m_ObjectHideFlags: 0

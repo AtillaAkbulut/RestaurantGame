@@ -13,9 +13,15 @@ public class CustomerSpawner : MonoBehaviour
     [SerializeField] private Transform spawnPoint;
     [SerializeField] private Transform exitPoint;
 
+    private bool spawningEnabled = true;
+
     [ContextMenu("Spawn Customer")]
     public void SpawnCustomer()
     {
+
+        if (!spawningEnabled)
+            return;
+
         CustomerController customer =
             Instantiate(
                 customerPrefab,
@@ -29,5 +35,10 @@ public class CustomerSpawner : MonoBehaviour
             orderManager,
             wallet
         );
+    }
+
+    public void SetSpawningEnabled(bool enabled)
+    {
+        spawningEnabled = enabled;
     }
 }

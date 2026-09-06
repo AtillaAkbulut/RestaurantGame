@@ -1,6 +1,7 @@
+//CUSTOMER CONTROLLER
+
 using System.Collections;
 using UnityEngine;
-using UnityEngine.AI;
 
 public enum CustomerState
 {
@@ -18,63 +19,40 @@ public enum CustomerState
     ReactingToWrongOrder,
 
     StandingUp,
-    Leaving
+    Leaving,
+    Fleeing
 }
 
 public class CustomerController : Interactable
 {
     [Header("References")]
-    [SerializeField] private NavMeshAgent agent;
     [SerializeField] private CustomerAnimationController animationController;
-
-    
-
-    [Header("Settings")]
-    [SerializeField] private float arrivalDistance = 0.15f;
-    //[SerializeField] private float testSeatedDuration = 5f;
-    [SerializeField] private float sitAnimationDuration = 1f;
-    [SerializeField] private float standUpAnimationDuration = 1f;
-
-    [Header("Movement")]
-    [SerializeField] private float rotationSpeed = 10f;
-
-    [Header("Waiting")]
-    [SerializeField] private float tableSearchInterval = 0.5f;
-
-    [Header("Dirty Table")]
-    [SerializeField] private float dirtyTablePatience = 30f;
-
-    [Header("Order")]
-    [SerializeField] private ItemDefinition requestedItem;
-
-    [Header("Order UI")]
-    [SerializeField] private CustomerOrderBubbleUI orderBubbleUI;
-
-    [Header("Payment")]
-    [SerializeField] private bool paysForFood = true;
-
-    [Header("Eating")]
-    [SerializeField] private float eatingDuration = 5f;
+    [SerializeField]
+    private CustomerNavigationController navigation;
+    [SerializeField]
+    private CustomerTableController tableController;
+    [SerializeField]
+    private CustomerOrderController orderController;
+    [SerializeField]
+    private CustomerDiningController diningController;
 
     [Header("Wrong Order")]
     [SerializeField] private float wrongOrderReactionDuration = 1.5f;
 
-    private Wallet wallet;
-
-    private OrderManager orderManager;
-    private Order currentOrder;
-    public Order CurrentOrder => currentOrder;
-    public ItemDefinition RequestedItem => requestedItem;
+    private CustomerManager customerManager;
 
 
+    public Order CurrentOrder =>
+    orderController != null
+        ? orderController.CurrentOrder
+        : null;
+    public ItemDefinition RequestedItem =>
+    orderController != null
+        ? orderController.RequestedItem
+        : null;
 
     private float tableSearchTimer;
 
-    private Vector3 sitStartPosition;
-    private Quaternion sitStartRotation;
-
-    private RestaurantTableRegistry tableRegistry;
-    private RestaurantTable currentTable;
     private Transform exitPoint;
 
     private CustomerState currentState;
@@ -82,26 +60,62 @@ public class CustomerController : Interactable
     public CustomerState CurrentState => currentState;
 
     public void Initialize(
-        RestaurantTableRegistry registry,
-        Transform restaurantExit,
-        OrderManager restaurantOrderManager,
-        Wallet restaurantWallet)
+    RestaurantTableRegistry registry,
+    Transform restaurantExit,
+    OrderManager restaurantOrderManager,
+    Wallet restaurantWallet)
     {
-        tableRegistry = registry;
-        exitPoint = restaurantExit;
-        orderManager = restaurantOrderManager;
-        wallet = restaurantWallet;
+        exitPoint =
+            restaurantExit;
 
-        agent.updateRotation = false;
+        tableController?.Initialize(
+            registry
+        );
+
+        orderController?.Initialize(
+            restaurantOrderManager
+        );
+
+        diningController?.Initialize(
+            restaurantWallet
+        );
 
         FindTable();
     }
 
     private void Awake()
     {
-        if (agent != null)
+
+        if (diningController == null)
         {
-            agent.updateRotation = false;
+            diningController = 
+                GetComponent<CustomerDiningController>();
+        }
+
+        if (orderController == null)
+        {
+            orderController =
+                GetComponent<CustomerOrderController>();
+        }
+
+        if (tableController == null)
+        {
+            tableController =
+                GetComponent<CustomerTableController>();
+        }
+
+        if (navigation == null)
+        {
+            navigation =
+                GetComponent<CustomerNavigationController>();
+        }
+
+        customerManager =
+            FindFirstObjectByType<CustomerManager>();
+
+        if (customerManager != null)
+        {
+            customerManager.RegisterCustomer(this);
         }
     }
 
@@ -114,177 +128,272 @@ public class CustomerController : Interactable
                 break;
 
             case CustomerState.WalkingToTable:
-                RotateTowardsMovement();
+                navigation?.RotateTowardsMovement();
                 CheckTableArrival();
                 break;
 
             case CustomerState.Leaving:
-                RotateTowardsMovement();
+                navigation?.RotateTowardsMovement();
+                CheckExitArrival();
+                break;
+
+            case CustomerState.Fleeing:
+                navigation?.RotateTowardsMovement();
                 CheckExitArrival();
                 break;
         }
     }
 
 
+    public void FleeRestaurant()
+    {
+        if (currentState == CustomerState.Fleeing ||
+            currentState == CustomerState.Leaving)
+        {
+            return;
+        }
 
+        bool needsStandUp =
+            currentState == CustomerState.Sitting ||
+            currentState == CustomerState.Seated ||
+            currentState == CustomerState.WaitingForCleanTable ||
+            currentState == CustomerState.WaitingForOrder ||
+            currentState == CustomerState.WaitingForFood ||
+            currentState == CustomerState.Eating ||
+            currentState == CustomerState.ReactingToWrongOrder;
+
+        // Eating / wrong order / dirty-table coroutine gibi eski
+        // customer davranýþlarý raid baþladýktan sonra devam etmesin.
+        StopAllCoroutines();
+
+        diningController?.StopEatingAnimation();
+
+        orderController?.CancelCurrentOrder();
+
+        tableController?.ReleaseTable();
+
+        currentState =
+            CustomerState.Fleeing;
+
+        StartCoroutine(
+            FleeRoutine(needsStandUp)
+        );
+    }
+
+    private IEnumerator FleeRoutine(bool needsStandUp)
+    {
+        if (needsStandUp)
+        {
+            Vector3 startPosition =
+                transform.position;
+
+            Vector3 targetPosition =
+                tableController != null
+                    ? tableController.SitStartPosition
+                    : transform.position;
+
+            Quaternion startRotation =
+                transform.rotation;
+
+            Quaternion baseRotation =
+                tableController != null
+                    ? tableController.SitStartRotation
+                    : transform.rotation;
+
+            Quaternion targetRotation =
+                baseRotation *
+                Quaternion.Euler(0f, -90f, 0f);
+
+            if (animationController != null)
+            {
+                animationController.PlayStandUp();
+            }
+
+            float standDuration =
+                tableController != null
+                    ? tableController.StandUpAnimationDuration
+                    : 1f;
+
+            float elapsed = 0f;
+
+            while (elapsed < standDuration)
+            {
+                elapsed += Time.deltaTime;
+
+                float t = Mathf.Clamp01(
+                    elapsed / standDuration
+                );
+
+                t = Mathf.SmoothStep(
+                    0f,
+                    1f,
+                    t
+                );
+
+                transform.position =
+                    Vector3.Lerp(
+                        startPosition,
+                        targetPosition,
+                        t
+                    );
+
+                transform.rotation =
+                    Quaternion.Slerp(
+                        startRotation,
+                        targetRotation,
+                        t
+                    );
+
+                yield return null;
+            }
+
+            transform.position =
+                targetPosition;
+
+            transform.rotation =
+                targetRotation;
+        }
+
+        yield return null;
+
+        if (navigation == null)
+            yield break;
+
+        navigation.EnableAgent();
+
+        yield return null;
+
+        if (!navigation.IsReady)
+            yield break;
+
+        currentState =
+            CustomerState.Fleeing;
+
+        if (exitPoint != null)
+        {
+            navigation.MoveTo(
+                exitPoint.position
+            );
+        }
+    }
     private void FindTable()
     {
-        currentState = CustomerState.FindingTable;
-
-        RestaurantTable table =
-            tableRegistry.FindBestAvailableTable(transform.position);
-
-        if (table == null)
+        if (tableController == null)
         {
             EnterWaitingForTable();
             return;
         }
 
-        if (!table.TryReserve(this))
+        if (!tableController.TryFindTable())
         {
             EnterWaitingForTable();
             return;
         }
 
-        currentTable = table;
+        currentState =
+            CustomerState.WalkingToTable;
 
-        WalkToTable();
+        tableController.MoveToCurrentTable();
     }
 
     private void EnterWaitingForTable()
     {
-        currentState = CustomerState.WaitingForTable;
+        currentState =
+            CustomerState.WaitingForTable;
+
         tableSearchTimer = 0f;
 
-        if (agent.enabled)
-        {
-            agent.isStopped = true;
-            agent.ResetPath();
-        }
+        navigation?.Stop();
     }
 
     private void UpdateWaitingForTable()
     {
-        tableSearchTimer -= Time.deltaTime;
+        tableSearchTimer +=
+            Time.deltaTime;
 
-        if (tableSearchTimer > 0f)
+        float interval =
+            tableController != null
+                ? tableController.TableSearchInterval
+                : 0.5f;
+
+        if (tableSearchTimer < interval)
             return;
 
-        tableSearchTimer = tableSearchInterval;
+        tableSearchTimer = 0f;
 
-        RestaurantTable table =
-            tableRegistry.FindBestAvailableTable(transform.position);
-
-        if (table == null)
-            return;
-
-        if (!table.TryReserve(this))
-            return;
-
-        currentTable = table;
-
-        WalkToTable();
-    }
-
-    private void WalkToTable()
-    {
-        currentState = CustomerState.WalkingToTable;
-
-        agent.isStopped = false;
-        agent.SetDestination(
-            currentTable.ApproachPoint.position
-        );
+        FindTable();
     }
 
     private void CheckTableArrival()
     {
-        if (agent.pathPending)
+        if (currentState !=
+            CustomerState.WalkingToTable)
+        {
             return;
+        }
 
-        if (agent.remainingDistance > arrivalDistance)
+        if (tableController == null ||
+            !tableController.HasReachedTable())
+        {
             return;
+        }
 
-        if (agent.velocity.sqrMagnitude > 0.01f)
-            return;
-
-        StartCoroutine(SitRoutine());
+        StartCoroutine(
+            SitAtTableRoutine()
+        );
     }
 
-    private IEnumerator SitRoutine()
+    private IEnumerator SitAtTableRoutine()
     {
-        currentState = CustomerState.Sitting;
+        currentState =
+            CustomerState.Sitting;
 
-        agent.isStopped = true;
-        agent.ResetPath();
-        agent.enabled = false;
-
-        sitStartPosition = transform.position;
-        sitStartRotation = transform.rotation;
-
-        Vector3 targetPosition = currentTable.SeatPoint.position;
-        Quaternion targetRotation = currentTable.SeatPoint.rotation;
-
-        currentTable.MarkOccupied(this);
-
-        animationController.SetSeated(true);
-
-        float elapsed = 0f;
-
-        while (elapsed < sitAnimationDuration)
+        if (tableController != null)
         {
-            elapsed += Time.deltaTime;
-
-            float t = Mathf.Clamp01(
-                elapsed / sitAnimationDuration
-            );
-
-            t = Mathf.SmoothStep(0f, 1f, t);
-
-            transform.position = Vector3.Lerp(
-                sitStartPosition,
-                targetPosition,
-                t
-            );
-
-            transform.rotation = Quaternion.Slerp(
-                sitStartRotation,
-                targetRotation,
-                t
-            );
-
-            yield return null;
+            yield return
+                tableController.SitRoutine();
         }
 
-        transform.position = targetPosition;
-        transform.rotation = targetRotation;
-
-
-        if (currentTable.IsDirty)
+        if (tableController != null &&
+            tableController.IsCurrentTableDirty())
         {
-            StartCoroutine(WaitForCleanTableRoutine());
-        }
-        else
-        {
-            currentState = CustomerState.WaitingForOrder;
+            currentState =
+                CustomerState.WaitingForCleanTable;
+
+            StartCoroutine(
+                WaitForCleanTableRoutine()
+            );
+
+            yield break;
         }
 
+        currentState =
+            CustomerState.WaitingForOrder;
     }
 
     private IEnumerator WaitForCleanTableRoutine()
     {
-        currentState = CustomerState.WaitingForCleanTable;
+        currentState =
+            CustomerState.WaitingForCleanTable;
 
-        float remainingTime = dirtyTablePatience;
+        float remainingTime =
+            tableController != null
+                ? tableController.DirtyTablePatience
+                : 30f;
 
         while (remainingTime > 0f)
         {
-            if (currentTable == null)
-                yield break;
-
-            // Masa temizlendiyse normal sipariþ akýþýna geç.
-            if (!currentTable.IsDirty)
+            if (tableController == null ||
+                !tableController.HasTable)
             {
-                currentState = CustomerState.WaitingForOrder;
+                yield break;
+            }
+
+            if (!tableController.IsCurrentTableDirty())
+            {
+                currentState =
+                    CustomerState.WaitingForOrder;
+
                 yield break;
             }
 
@@ -293,8 +402,9 @@ public class CustomerController : Interactable
             yield return null;
         }
 
-        // Süre bitti ve masa hâlâ kirli.
-        StartCoroutine(DirtyTableTimeoutRoutine());
+        StartCoroutine(
+            DirtyTableTimeoutRoutine()
+        );
     }
 
     private IEnumerator DirtyTableTimeoutRoutine()
@@ -311,110 +421,64 @@ public class CustomerController : Interactable
         StartCoroutine(StandUpRoutine());
     }
 
-    public override void Interact(PlayerInteractor interactor)
+    public override void Interact(
+    PlayerInteractor interactor)
     {
-        if (currentState == CustomerState.WaitingForOrder)
+        if (currentState !=
+            CustomerState.WaitingForOrder)
         {
-            TakeOrder();
             return;
         }
-    }
 
-    private IEnumerator HideOrderBubbleRoutine()
-    {
-        yield return new WaitForSeconds(1.5f);
-
-        if (orderBubbleUI != null)
-            orderBubbleUI.Hide();
-    }
-
-    private void TakeOrder()
-    {
-        if (orderManager == null)
+        if (orderController == null)
             return;
 
-        if (requestedItem == null)
+        if (!orderController.TryTakeOrder())
             return;
 
-        if (currentOrder != null)
-            return;
+        currentState =
+            CustomerState.WaitingForFood;
+    }  
 
-        currentOrder = orderManager.CreateOrder(
-            this,
-            requestedItem
-        );
-
-        orderManager.MarkOrderTaken(currentOrder);
-
-        currentState = CustomerState.WaitingForFood;
-
-        if (orderBubbleUI != null)
-            orderBubbleUI.Show(requestedItem.Icon);
-
-        StartCoroutine(HideOrderBubbleRoutine());
-    }
     private IEnumerator StandUpRoutine()
     {
-        currentState = CustomerState.StandingUp;
+        currentState =
+            CustomerState.StandingUp;
 
-        Vector3 startPosition = transform.position;
-        Vector3 targetPosition = sitStartPosition;
-
-        Quaternion startRotation = transform.rotation;
-
-        // Oturmadan önceki yön + 90 derece saða.
-        Quaternion targetRotation =
-            sitStartRotation * Quaternion.Euler(0f, -90f, 0f);
-
-        animationController.PlayStandUp();
-
-        float elapsed = 0f;
-
-        while (elapsed < standUpAnimationDuration)
+        if (tableController != null)
         {
-            elapsed += Time.deltaTime;
+            yield return
+                tableController.StandUpRoutine();
 
-            float t = Mathf.Clamp01(
-                elapsed / standUpAnimationDuration
-            );
-
-            t = Mathf.SmoothStep(0f, 1f, t);
-
-            transform.position = Vector3.Lerp(
-                startPosition,
-                targetPosition,
-                t
-            );
-
-            transform.rotation = Quaternion.Slerp(
-                startRotation,
-                targetRotation,
-                t
-            );
-
-            yield return null;
+            tableController.ReleaseTable();
         }
 
-        transform.position = targetPosition;
-        transform.rotation = targetRotation;
+        currentState =
+            CustomerState.Leaving;
 
-        currentTable.ReleaseCustomer();
-        currentTable = null;
+        navigation?.EnableAgent();
 
-        agent.enabled = true;
-        agent.isStopped = false;
+        yield return null;
 
-        currentState = CustomerState.Leaving;
-
-        agent.SetDestination(exitPoint.position);
+        if (navigation != null &&
+            navigation.IsReady &&
+            exitPoint != null)
+        {
+            navigation.MoveTo(
+                exitPoint.position
+            );
+        }
     }
 
     private void CheckExitArrival()
     {
-        if (agent.pathPending)
+        if (navigation == null ||
+            !navigation.IsReady)
+        {
             return;
+        }
 
-        if (agent.remainingDistance > arrivalDistance)
+        if (!navigation.HasReachedDestination())
             return;
 
         Destroy(gameObject);
@@ -422,177 +486,117 @@ public class CustomerController : Interactable
 
     private void OnDestroy()
     {
-        // Customer beklenmedik þekilde yok edilirse
-        // reserved table kilitli kalmasýn.
-        if (currentTable != null)
+        if (customerManager != null)
         {
-            currentTable.ReleaseCustomer();
-            currentTable = null;
+            customerManager.UnregisterCustomer(this);
         }
-    }
 
-    private void RotateTowardsMovement()
-    {
-        if (!agent.enabled)
-            return;
-
-        Vector3 velocity = agent.velocity;
-
-        velocity.y = 0f;
-
-        if (velocity.sqrMagnitude < 0.01f)
-            return;
-
-        Quaternion targetRotation =
-            Quaternion.LookRotation(velocity.normalized);
-
-        transform.rotation = Quaternion.Slerp(
-            transform.rotation,
-            targetRotation,
-            rotationSpeed * Time.deltaTime
-        );
+        tableController?.ReleaseTable();
     }
 
     public void OnOrderFailed()
     {
-        if (currentState != CustomerState.WaitingForFood)
-            return;
-
-        currentOrder = null;
-
-        StartCoroutine(StandUpRoutine());
-    }
-
-    public bool TryReceiveFood(ItemDefinition servedItem)
-    {
-        if (currentState != CustomerState.WaitingForFood)
-            return false;
-
-        if (currentOrder == null)
-            return false;
-
-        // Doðru yemek deðilse:
-        // null dahil bütün yanlýþ teslimatlar buraya girer.
-        if (servedItem != currentOrder.RequestedItem)
+        if (currentState !=
+            CustomerState.WaitingForFood)
         {
-            StartCoroutine(WrongOrderRoutine());
-            return false;
+            return;
         }
 
-        CompleteCurrentOrder();
-        return true;
-    }
-
-    private void CompleteCurrentOrder()
-    {
-        if (currentOrder == null)
-            return;
-
-        Order completedOrder = currentOrder;
-        currentOrder = null;
-
-        orderManager.CompleteOrder(completedOrder);
+        orderController?.HandleOrderFailed();
 
         StartCoroutine(
-            EatingRoutine(completedOrder.RequestedItem)
+            StandUpRoutine()
         );
     }
 
-    private IEnumerator EatingRoutine(ItemDefinition orderedItem)
+    public bool TryReceiveFood(
+    ItemDefinition servedItem)
     {
-        currentState = CustomerState.Eating;
-
-        animationController.SetEating(true);
-
-        yield return new WaitForSeconds(eatingDuration);
-
-        animationController.SetEating(false);
-
-        FinishEating();
-
-        ProcessPayment(orderedItem);
-
-        StartCoroutine(StandUpRoutine());
-    }
-
-    private void FinishEating()
-    {
-        if (currentTable == null)
-            return;
-
-        ItemSlot servingSlot =
-            currentTable.ServingSlot;
-
-        if (servingSlot == null || !servingSlot.IsOccupied)
-            return;
-
-        Carryable plate =
-            servingSlot.CurrentItem;
-
-        if (plate == null)
-            return;
-
-        // Plate içindeki yemeði bul.
-        ItemSlot foodSlot =
-            plate.GetComponent<ItemSlot>();
-
-        if (foodSlot != null && foodSlot.IsOccupied)
+        if (currentState !=
+            CustomerState.WaitingForFood)
         {
-            Carryable food =
-                foodSlot.TakeItem();
-
-            if (food != null)
-                Destroy(food.gameObject);
+            return false;
         }
 
-        // Plate'i dirty yap.
-        DishState dishState =
-            plate.GetComponent<DishState>();
+        if (orderController == null)
+            return false;
 
-        if (dishState != null)
-            dishState.SetDirty();
+        CustomerFoodResult result =
+            orderController.TryReceiveFood(
+                servedItem,
+                out ItemDefinition completedItem
+            );
 
-        // Table'ý dirty yap.
-        currentTable.SetDirty(true);
+        switch (result)
+        {
+            case CustomerFoodResult.Correct:
+
+                StartCoroutine(
+                    EatingRoutine(
+                        completedItem
+                    )
+                );
+
+                return true;
+
+            case CustomerFoodResult.Wrong:
+
+                StartCoroutine(
+                    WrongOrderRoutine()
+                );
+
+                return false;
+
+            case CustomerFoodResult.None:
+            default:
+
+                return false;
+        }
+    }
+
+    private IEnumerator EatingRoutine(
+    ItemDefinition orderedItem)
+    {
+        currentState =
+            CustomerState.Eating;
+
+        if (diningController != null)
+        {
+            yield return
+                diningController.DiningRoutine(
+                    orderedItem
+                );
+        }
+
+        StartCoroutine(
+            StandUpRoutine()
+        );
     }
 
     private IEnumerator WrongOrderRoutine()
     {
-        if (currentState != CustomerState.WaitingForFood)
-            yield break;
-
-        currentState = CustomerState.ReactingToWrongOrder;
-
-        if (currentOrder != null)
+        if (currentState !=
+            CustomerState.WaitingForFood)
         {
-            Order wrongOrder = currentOrder;
-            currentOrder = null;
-
-            orderManager.CancelOrder(wrongOrder);
+            yield break;
         }
 
-        animationController.PlayWrongOrderReaction();
+        currentState =
+            CustomerState.ReactingToWrongOrder;
+
+        if (animationController != null)
+        {
+            animationController
+                .PlayWrongOrderReaction();
+        }
 
         yield return new WaitForSeconds(
             wrongOrderReactionDuration
         );
 
-        StartCoroutine(StandUpRoutine());
-    }
-
-    private void ProcessPayment(ItemDefinition orderedItem)
-    {
-        if (!paysForFood)
-            return;
-
-        if (wallet == null)
-            return;
-
-        if (orderedItem == null)
-            return;
-
-        wallet.AddMoney(
-            orderedItem.SellPrice
+        StartCoroutine(
+            StandUpRoutine()
         );
     }
+
 }

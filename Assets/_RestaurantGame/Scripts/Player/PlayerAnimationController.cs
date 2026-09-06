@@ -12,6 +12,10 @@ public class PlayerAnimationController : MonoBehaviour
     private static readonly int IsCarryingHash =
         Animator.StringToHash("IsCarrying");
 
+    private static readonly int IsWeaponEquippedHash =
+        Animator.StringToHash("IsWeaponEquipped");
+
+
     private void Update()
     {
         animator.SetFloat(
@@ -22,6 +26,14 @@ public class PlayerAnimationController : MonoBehaviour
         animator.SetBool(
             IsCarryingHash,
             carryController.IsCarrying
+        );
+    }
+
+    public void SetWeaponEquipped(bool equipped)
+    {
+        animator.SetBool(
+            IsWeaponEquippedHash,
+            equipped
         );
     }
 }

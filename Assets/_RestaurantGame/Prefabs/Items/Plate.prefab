@@ -14,6 +14,7 @@ GameObject:
   - component: {fileID: 7552686714214351886}
   - component: {fileID: 4243052003351077821}
   - component: {fileID: 8541116623614497598}
+  - component: {fileID: 1438319972920019569}
   - component: {fileID: 8277382561798418226}
   m_Layer: 7
   m_Name: Plate
@@ -125,6 +126,20 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::ItemSlot
   slotType: 3
   itemPoint: {fileID: 4804064600842031293}
+--- !u!114 &1438319972920019569
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2716744594309626817}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0c5adb0c06606094fa6a1b5c99d01778, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::ThrownItemDamage
+  carryable: {fileID: 4243052003351077821}
+  itemCollider: {fileID: 8277382561798418226}
 --- !u!65 &8277382561798418226
 BoxCollider:
   m_ObjectHideFlags: 0

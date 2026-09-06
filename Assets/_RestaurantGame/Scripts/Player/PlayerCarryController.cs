@@ -5,6 +5,8 @@ public class PlayerCarryController : MonoBehaviour
     [SerializeField] private Transform carryPoint;
     [SerializeField] private Transform dropPoint;
 
+    [SerializeField] private PlayerEquipmentController equipmentController;
+
     private Carryable currentItem;
 
     public bool IsCarrying => currentItem != null;
@@ -14,6 +16,13 @@ public class PlayerCarryController : MonoBehaviour
     {
         if (item == null)
             return;
+
+        // Weapon slot aktifken hiçbir carryable alýnamaz.
+        if (equipmentController != null &&
+            equipmentController.IsWeaponMode)
+        {
+            return;
+        }
 
         if (currentItem != null)
             DropCurrentItem();
@@ -73,5 +82,25 @@ public class PlayerCarryController : MonoBehaviour
         currentItem = null;
 
         itemToDrop.Drop(dropPoint.position);
+    }
+
+    public void ThrowCurrentItem(Vector3 direction)
+    {
+        if (currentItem == null)
+            return;
+
+        if (direction.sqrMagnitude < 0.001f)
+            return;
+
+        direction.y = 0f;
+        direction.Normalize();
+
+        Carryable itemToThrow = currentItem;
+        currentItem = null;
+
+        itemToThrow.Throw(
+            direction,
+            gameObject
+        );
     }
 }

@@ -24,6 +24,13 @@ public class ItemDefinition : ScriptableObject
 
     [SerializeField] private int sellPrice;
 
+    [Header("Throw")]
+    [SerializeField] private float throwDamage = 10f;
+    [SerializeField] private float throwForce = 10f;
+
+    public float ThrowDamage => throwDamage;
+    public float ThrowForce => throwForce;
+
     public int SellPrice => sellPrice;
 
     public string ItemName => itemName;
