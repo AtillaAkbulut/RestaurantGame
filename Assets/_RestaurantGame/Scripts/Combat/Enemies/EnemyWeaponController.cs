@@ -8,9 +8,10 @@ public class EnemyWeaponController : MonoBehaviour
     [Header("References")]
     [SerializeField] private Transform muzzlePoint;
     [SerializeField] private Animator weaponAnimator;
+    [SerializeField] private Projectile projectilePrefab;
 
-    [Header("Hit Detection")]
-    [SerializeField] private LayerMask hitMask;
+    [Header("Accuracy")]
+    [SerializeField] private float spreadAngle = 3f;
 
     private float nextFireTime;
 
@@ -35,130 +36,99 @@ public class EnemyWeaponController : MonoBehaviour
         if (muzzlePoint == null)
             return false;
 
+        if (projectilePrefab == null)
+            return false;
+
         return Time.time >= nextFireTime;
     }
 
-    public bool TryFire(Transform target)
+    public bool TryFire(
+    Transform target)
     {
-        if (weaponDefinition == null)
-        {
-            
+        if (!CanFire())
             return false;
-        }
-
-        if (muzzlePoint == null)
-        {
-            
-            return false;
-        }
 
         if (target == null)
-        {
-            
             return false;
-        }
-
-        if (Time.time < nextFireTime)
-        {
-            return false;
-        }
-
-        
 
         nextFireTime =
-            Time.time + weaponDefinition.FireInterval;
+            Time.time +
+            weaponDefinition.FireInterval;
 
-        FireHitscan(target);
+        FireProjectile(
+            target
+        );
 
         if (weaponAnimator != null)
-            weaponAnimator.SetTrigger(ShootHash);
+        {
+            weaponAnimator.SetTrigger(
+                ShootHash
+            );
+        }
 
         return true;
     }
 
-    private void FireHitscan(Transform target)
+    private void FireProjectile(
+    Transform target)
     {
-        if (target == null)
-            return;
-
-        if (muzzlePoint == null)
-            return;
-
-        // Player'ýn gerçek collider'ýný bul.
         Collider targetCollider =
             target.GetComponentInChildren<Collider>();
 
-        Vector3 targetPoint;
-
-        if (targetCollider != null)
-        {
-            // Tahmini yükseklik yerine gerçek collider merkezi.
-            targetPoint = targetCollider.bounds.center;
-        }
-        else
-        {
-            targetPoint = target.position;
-        }
+        Vector3 targetPoint =
+            targetCollider != null
+                ? targetCollider.bounds.center
+                : target.position;
 
         Vector3 direction =
-            targetPoint - muzzlePoint.position;
+            targetPoint -
+            muzzlePoint.position;
 
-        float distance = direction.magnitude;
+        direction.y = 0f;
 
-        if (distance <= 0.001f)
+        if (direction.sqrMagnitude <
+            0.001f)
+        {
             return;
+        }
 
         direction.Normalize();
 
-        float maxDistance = Mathf.Min(
-            distance + 1f,
-            weaponDefinition.Range
-        );
+        direction =
+            ApplySpread(
+                direction
+            );
 
-        Debug.DrawRay(
-            muzzlePoint.position,
-            direction * maxDistance,
-            Color.red,
-            1f
-        );
+        Projectile projectile =
+            Instantiate(
+                projectilePrefab,
+                muzzlePoint.position,
+                Quaternion.LookRotation(
+                    direction
+                )
+            );
 
-        RaycastHit[] hits = Physics.RaycastAll(
-            muzzlePoint.position,
+        projectile.Initialize(
             direction,
-            maxDistance,
-            ~0,
-            QueryTriggerInteraction.Ignore
+            weaponDefinition.Damage,
+            weaponDefinition.Range,
+            transform
         );
+    }
 
-        System.Array.Sort(
-            hits,
-            (a, b) => a.distance.CompareTo(b.distance)
-        );
+    private Vector3 ApplySpread(
+    Vector3 direction)
+    {
+        float angle =
+            Random.Range(
+                -spreadAngle,
+                spreadAngle
+            );
 
-        foreach (RaycastHit hit in hits)
-        {
-            // Enemy kendi collider / hierarchy'sine çarpýyorsa geç.
-            if (hit.transform.root == transform.root)
-                continue;
-
-            
-
-            HealthComponent health =
-                hit.collider.GetComponentInParent<HealthComponent>();
-
-            if (health != null)
-            {
-                
-
-                health.TakeDamage(
-                    weaponDefinition.Damage
-                );
-            }
-
-            // Ýlk gerçek objede mermi durur.
-            return;
-        }
-
-        
+        return Quaternion.Euler(
+            0f,
+            angle,
+            0f
+        ) * direction;
     }
 }

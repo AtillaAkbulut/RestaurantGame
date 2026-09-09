@@ -747,6 +747,7 @@ GameObject:
   m_Component:
   - component: {fileID: 352849208}
   - component: {fileID: 352849209}
+  - component: {fileID: 352849226}
   - component: {fileID: 352849225}
   - component: {fileID: 352849223}
   - component: {fileID: 352849217}
@@ -785,6 +786,7 @@ Transform:
   - {fileID: 466974916}
   - {fileID: 1808403750}
   - {fileID: 1381829310}
+  - {fileID: 1443682533}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!54 &352849209
@@ -994,11 +996,13 @@ MonoBehaviour:
   weaponDefinition: {fileID: 11400000, guid: fe6d4d16885690649a7d9dcd36b365e9, type: 2}
   aimController: {fileID: 352849223}
   muzzlePoint: {fileID: 1826330349}
+  weaponRayOrigin: {fileID: 1443682533}
+  projectilePrefab: {fileID: 1485903513422783570, guid: 89e551a8a428133448df115c8d0f16c0, type: 3}
   weaponVisualRoot: {fileID: 508216424}
   weaponAnimator: {fileID: 508216425}
-  hitMask:
+  obstructionMask:
     serializedVersion: 2
-    m_Bits: 4294967295
+    m_Bits: 0
 --- !u!114 &352849223
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -1052,6 +1056,25 @@ MonoBehaviour:
   facingController: {fileID: 352849224}
   equipmentController: {fileID: 352849221}
   weaponController: {fileID: 352849222}
+--- !u!114 &352849226
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 352849207}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 68b0d18bf43eec74389c00c3941a0d4a, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PlayerDodgeController
+  playerRigidbody: {fileID: 352849209}
+  animator: {fileID: 701010034}
+  movementBehaviour: {fileID: 352849212}
+  dodgeDistance: 2.5
+  dodgeDuration: 0.41
+  dodgeCooldown: 2
+  inputBufferDuration: 0.15
 --- !u!1 &358439954
 GameObject:
   m_ObjectHideFlags: 0
@@ -3406,7 +3429,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Slider
   m_Navigation:
-    m_Mode: 3
+    m_Mode: 0
     m_WrapAround: 0
     m_SelectOnUp: {fileID: 0}
     m_SelectOnDown: {fileID: 0}
@@ -3432,7 +3455,7 @@ MonoBehaviour:
     m_PressedTrigger: Pressed
     m_SelectedTrigger: Selected
     m_DisabledTrigger: Disabled
-  m_Interactable: 1
+  m_Interactable: 0
   m_TargetGraphic: {fileID: 0}
   m_FillRect: {fileID: 1901812955}
   m_HandleRect: {fileID: 0}
@@ -4546,6 +4569,37 @@ Transform:
   m_Children:
   - {fileID: 1798777926}
   m_Father: {fileID: 1409811658}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &1443682532
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1443682533}
+  m_Layer: 0
+  m_Name: WeaponRayOrigin
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1443682533
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1443682532}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0.164, y: -0.192, z: 0.144}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 352849208}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &1504157339
 GameObject:
@@ -5933,7 +5987,7 @@ RectTransform:
   m_AnchorMin: {x: 0, y: 0}
   m_AnchorMax: {x: 1, y: 1}
   m_AnchoredPosition: {x: 0, y: 0}
-  m_SizeDelta: {x: 0, y: -496.25}
+  m_SizeDelta: {x: 0, y: -525.25}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &1863237231
 MonoBehaviour:

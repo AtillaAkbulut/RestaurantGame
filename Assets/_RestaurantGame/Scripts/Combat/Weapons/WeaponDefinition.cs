@@ -1,3 +1,5 @@
+//WeaponDefinition
+
 using UnityEngine;
 
 [CreateAssetMenu(

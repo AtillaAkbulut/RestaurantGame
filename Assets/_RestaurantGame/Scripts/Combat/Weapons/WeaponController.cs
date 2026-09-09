@@ -1,3 +1,5 @@
+//WeaponController
+
 using UnityEngine;
 
 public class WeaponController : MonoBehaviour
@@ -8,13 +10,15 @@ public class WeaponController : MonoBehaviour
     [Header("References")]
     [SerializeField] private PlayerAimController aimController;
     [SerializeField] private Transform muzzlePoint;
+    [SerializeField] private Transform weaponRayOrigin;
+    [SerializeField] private Projectile projectilePrefab;
 
     [Header("Visual")]
     [SerializeField] private GameObject weaponVisualRoot;
     [SerializeField] private Animator weaponAnimator;
 
     [Header("Hit Detection")]
-    [SerializeField] private LayerMask hitMask;
+    [SerializeField] private LayerMask obstructionMask;
 
     private int currentAmmo;
     private float nextFireTime;
@@ -64,6 +68,9 @@ public class WeaponController : MonoBehaviour
         if (currentAmmo <= 0)
             return false;
 
+        if (projectilePrefab == null)
+    return false;
+
         if (Time.time < nextFireTime)
             return false;
 
@@ -80,7 +87,7 @@ public class WeaponController : MonoBehaviour
         nextFireTime =
             Time.time + weaponDefinition.FireInterval;
 
-        FireHitscan();
+        FireProjectile();
 
         if (weaponAnimator != null)
         {
@@ -88,54 +95,107 @@ public class WeaponController : MonoBehaviour
         }
     }
 
-    private void FireHitscan()
+    private void FireProjectile()
     {
         Vector3 direction =
             aimController.AimDirection;
 
         direction.y = 0f;
 
-        if (direction.sqrMagnitude < 0.001f)
+        if (direction.sqrMagnitude <
+            0.001f)
+        {
             return;
+        }
 
         direction.Normalize();
 
-        Vector3 origin =
-            muzzlePoint.position;
-
-        if (!Physics.Raycast(
-                origin,
-                direction,
-                out RaycastHit hit,
-                weaponDefinition.Range,
-                hitMask,
-                QueryTriggerInteraction.Ignore))
+        if (TryGetMuzzleObstruction(
+                out RaycastHit obstructionHit))
         {
-            Debug.DrawRay(
-                origin,
-                direction * weaponDefinition.Range,
-                Color.red,
+            Debug.DrawLine(
+                weaponRayOrigin.position,
+                obstructionHit.point,
+                Color.yellow,
                 1f
             );
 
             return;
         }
 
-        Debug.DrawLine(
-            origin,
-            hit.point,
-            Color.green,
-            1f
+        Projectile projectile =
+            Instantiate(
+                projectilePrefab,
+                muzzlePoint.position,
+                Quaternion.LookRotation(
+                    direction
+                )
+            );
+
+        projectile.Initialize(
+            direction,
+            weaponDefinition.Damage,
+            weaponDefinition.Range,
+            transform
+        );
+    }
+
+    private bool TryGetMuzzleObstruction(
+    out RaycastHit obstructionHit)
+    {
+        obstructionHit = default;
+
+        if (weaponRayOrigin == null ||
+            muzzlePoint == null)
+        {
+            return false;
+        }
+
+        Vector3 start =
+            weaponRayOrigin.position;
+
+        Vector3 end =
+            muzzlePoint.position;
+
+        Vector3 direction =
+            end - start;
+
+        float distance =
+            direction.magnitude;
+
+        if (distance < 0.001f)
+            return false;
+
+        direction.Normalize();
+
+        RaycastHit[] hits =
+            Physics.RaycastAll(
+                start,
+                direction,
+                distance,
+                obstructionMask,
+                QueryTriggerInteraction.Ignore
+            );
+
+        System.Array.Sort(
+            hits,
+            (a, b) =>
+                a.distance.CompareTo(b.distance)
         );
 
-        HealthComponent health =
-            hit.collider.GetComponentInParent<HealthComponent>();
+        foreach (RaycastHit hit in hits)
+        {
+            // Kendi Player hierarchy'mize ait collider'larý geç.
+            if (hit.transform.root ==
+                transform.root)
+            {
+                continue;
+            }
 
-        if (health == null)
-            return;
+            obstructionHit = hit;
+            return true;
+        }
 
-        health.TakeDamage(
-            weaponDefinition.Damage
-        );
+        return false;
     }
 }

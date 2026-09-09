@@ -505,9 +505,7 @@ MonoBehaviour:
   weaponDefinition: {fileID: 11400000, guid: ffc51bcd58fd6844a8eec9e005632c0e, type: 2}
   muzzlePoint: {fileID: 4513272156168081149}
   weaponAnimator: {fileID: 8779900903262756331}
-  hitMask:
-    serializedVersion: 2
-    m_Bits: 320
+  projectilePrefab: {fileID: 1485903513422783570, guid: 89e551a8a428133448df115c8d0f16c0, type: 3}
 --- !u!114 &6009427996724309039
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -566,20 +564,13 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 6ef1d04720cb8d944a5d8908af67c428, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::EnemyController
-  combat: {fileID: 148987947194399572}
   health: {fileID: 6009427996724309039}
-  eyePoint: {fileID: 6919818410070692333}
-  lineOfSightMask:
-    serializedVersion: 2
-    m_Bits: 320
+  navigation: {fileID: 2338408187127454729}
+  combat: {fileID: 148987947194399572}
+  cover: {fileID: 0}
   combatRole: 0
-  coverRegistry: {fileID: 0}
-  coverArrivalDistance: 0.25
-  coverHideDuration: 1.5
-  peekDuration: 1
   holdMaxDistance: 8
   holdStoppingDistance: 5
-  navigation: {fileID: 2338408187127454729}
 --- !u!114 &4373281747204638172
 MonoBehaviour:
   m_ObjectHideFlags: 0
