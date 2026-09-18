@@ -10,8 +10,11 @@ public class PlayerEquipmentController : MonoBehaviour
 {
     [Header("References")]
     [SerializeField] private PlayerCarryController carryController;
+    [SerializeField] private PlayerCorpseCarryController corpseCarryController;
     [SerializeField] private WeaponController weaponController;
     [SerializeField] private PlayerAnimationController animationController;
+
+
 
     [SerializeField] private EquipmentSlot activeSlot;
 
@@ -53,6 +56,12 @@ public class PlayerEquipmentController : MonoBehaviour
 
         if (slot == EquipmentSlot.Weapon)
         {
+            if (corpseCarryController != null &&
+                corpseCarryController.IsCarryingCorpse)
+            {
+                corpseCarryController.DropCorpse();
+            }
+
             if (carryController != null &&
                 carryController.IsCarrying)
             {
@@ -60,10 +69,16 @@ public class PlayerEquipmentController : MonoBehaviour
             }
 
             if (weaponController != null)
+            {
                 weaponController.SetEquipped(true);
+            }
 
             if (animationController != null)
-                animationController.SetWeaponEquipped(true);
+            {
+                animationController.SetWeaponEquipped(
+                    true
+                );
+            }
         }
         else
         {

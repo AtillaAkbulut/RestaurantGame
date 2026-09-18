@@ -24,6 +24,7 @@ public class EnemyController : MonoBehaviour
     [SerializeField] private EnemyNavigationController navigation;
     [SerializeField] private EnemyCombatController combat;
     [SerializeField] private EnemyCoverController cover;
+    [SerializeField] private EnemyCorpseController corpseController;
 
     [Header("Group Combat")]
     [SerializeField]
@@ -46,6 +47,12 @@ public class EnemyController : MonoBehaviour
 
     private void Awake()
     {
+
+        if (corpseController == null)
+        {
+            corpseController =
+                GetComponent<EnemyCorpseController>();
+        }
 
         if (cover == null)
         {
@@ -390,6 +397,8 @@ public class EnemyController : MonoBehaviour
         combat?.DisableWeapon();
 
         navigation?.DisableAgent();
+
+        corpseController?.ActivateCorpse();
 
         enabled = false;
     }

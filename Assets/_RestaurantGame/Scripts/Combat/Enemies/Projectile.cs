@@ -126,6 +126,12 @@ public class Projectile : MonoBehaviour
                 continue;
             }
 
+            if (ownerRoot != null && ownerRoot.CompareTag("Enemy") && hit.transform.root.CompareTag("Enemy"))
+            {
+                Destroy(gameObject);
+                continue;
+            }
+
             validHit = hit;
             return true;
         }

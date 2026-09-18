@@ -13,6 +13,7 @@ public class EnemyDeathController : MonoBehaviour
     [Header("Weapon")]
     [SerializeField] private GameObject weaponObject;
 
+
     private bool isDead;
 
     public bool IsDead => isDead;
@@ -52,6 +53,8 @@ public class EnemyDeathController : MonoBehaviour
         {
             Destroy(weaponObject);
         }
+
+        
 
         if (animator != null)
             animator.SetTrigger(deathTrigger);

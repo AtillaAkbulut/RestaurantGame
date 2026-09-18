@@ -7,28 +7,42 @@ public class PlayerCarryController : MonoBehaviour
 
     [SerializeField] private PlayerEquipmentController equipmentController;
 
+    [SerializeField]
+    private PlayerCorpseCarryController corpseCarryController;
+
     private Carryable currentItem;
 
     public bool IsCarrying => currentItem != null;
     public Carryable CurrentItem => currentItem;
 
-    public void TryPickup(Carryable item)
+    public void TryPickup(
+    Carryable item)
     {
         if (item == null)
             return;
 
-        // Weapon slot aktifken hiçbir carryable alýnamaz.
         if (equipmentController != null &&
             equipmentController.IsWeaponMode)
         {
             return;
         }
 
+        if (corpseCarryController != null &&
+            corpseCarryController.IsCarryingCorpse)
+        {
+            corpseCarryController.DropCorpse();
+        }
+
         if (currentItem != null)
+        {
             DropCurrentItem();
+        }
 
         currentItem = item;
-        currentItem.AttachToCarryPoint(carryPoint);
+
+        currentItem.AttachToCarryPoint(
+            carryPoint
+        );
     }
 
     public bool TryGiveItem(ItemSlot targetSlot)
@@ -51,7 +65,8 @@ public class PlayerCarryController : MonoBehaviour
         return true;
     }
 
-    public bool TryTakeItem(ItemSlot sourceSlot)
+    public bool TryTakeItem(
+    ItemSlot sourceSlot)
     {
         if (sourceSlot == null)
             return false;
@@ -62,13 +77,23 @@ public class PlayerCarryController : MonoBehaviour
         if (!sourceSlot.IsOccupied)
             return false;
 
-        Carryable item = sourceSlot.TakeItem();
+        if (corpseCarryController != null &&
+            corpseCarryController.IsCarryingCorpse)
+        {
+            corpseCarryController.DropCorpse();
+        }
+
+        Carryable item =
+            sourceSlot.TakeItem();
 
         if (item == null)
             return false;
 
         currentItem = item;
-        currentItem.AttachToCarryPoint(carryPoint);
+
+        currentItem.AttachToCarryPoint(
+            carryPoint
+        );
 
         return true;
     }

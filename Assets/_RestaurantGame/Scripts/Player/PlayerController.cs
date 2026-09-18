@@ -12,6 +12,7 @@ public class PlayerController : MonoBehaviour
     [SerializeField] private PlayerCarryController carryController;
     [SerializeField] private PlayerEquipmentController equipmentController;
     [SerializeField] private WeaponController weaponController;
+    [SerializeField] private PlayerCorpseCarryController corpseCarryController;
 
     private Vector2 moveInput;
     private Vector3 moveDirection;
@@ -105,9 +106,20 @@ public class PlayerController : MonoBehaviour
 
         weaponController.TryFire();
     }
-    public void OnDrop(InputValue value)
+    public void OnDrop(
+    InputValue value)
     {
-        if (value.isPressed && carryController != null)
+        if (!value.isPressed)
+            return;
+
+        if (corpseCarryController != null &&
+            corpseCarryController.IsCarryingCorpse)
+        {
+            corpseCarryController.DropCorpse();
+            return;
+        }
+
+        if (carryController != null)
         {
             carryController.DropCurrentItem();
         }
