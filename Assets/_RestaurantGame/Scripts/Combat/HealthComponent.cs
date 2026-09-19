@@ -55,6 +55,28 @@ public class HealthComponent : MonoBehaviour
         HealthChanged?.Invoke(currentHealth, maxHealth);
     }
 
+    public void Kill()
+    {
+        if (IsDead)
+            return;
+
+        float damageTaken = currentHealth;
+
+        currentHealth = 0f;
+
+        if (damageTaken > 0f)
+        {
+            Damaged?.Invoke(damageTaken);
+        }
+
+        HealthChanged?.Invoke(
+            currentHealth,
+            maxHealth
+        );
+
+        Died?.Invoke();
+    }
+
     public void RestoreFullHealth()
     {
         currentHealth = maxHealth;

@@ -1,9 +1,12 @@
+using System;
 using System.Collections.Generic;
 using UnityEngine;
 using System.Collections;
 
 public class EncounterManager : MonoBehaviour
 {
+    public event Action EncounterCompleted;
+
     [Header("Enemy")]
     [SerializeField] private EnemyController enemyPrefab;
 
@@ -154,6 +157,8 @@ public class EncounterManager : MonoBehaviour
         {
             customerSpawner.SetSpawningEnabled(true);
         }
+
+        EncounterCompleted?.Invoke();
 
         Debug.Log("Encounter Complete");
     }

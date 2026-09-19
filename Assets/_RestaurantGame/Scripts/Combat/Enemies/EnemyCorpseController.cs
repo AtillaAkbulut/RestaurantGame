@@ -5,6 +5,8 @@ public class EnemyCorpseController : Interactable
     [Header("References")]
     [SerializeField]
     private GameObject corpseInteractionObject;
+    [SerializeField]
+    private Collider corpseEvidenceCollider;
 
     [SerializeField]
     private Rigidbody corpseRigidbody;
@@ -60,6 +62,11 @@ public class EnemyCorpseController : Interactable
             corpsePhysicalCollider.enabled = false;
         }
 
+        if (corpseEvidenceCollider != null)
+        {
+            corpseEvidenceCollider.enabled = false;
+        }
+
         if (corpseRigidbody != null)
         {
             corpseRigidbody.isKinematic = true;
@@ -75,6 +82,11 @@ public class EnemyCorpseController : Interactable
         isCorpse = true;
 
         SetInteractionActive(true);
+
+        if (corpseEvidenceCollider != null)
+        {
+            corpseEvidenceCollider.enabled = true;
+        }
 
         evidenceManager?.RegisterCorpse(this);
     }

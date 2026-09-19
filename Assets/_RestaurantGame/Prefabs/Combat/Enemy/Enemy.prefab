@@ -106,6 +106,61 @@ MonoBehaviour:
   m_FillOrigin: 0
   m_UseSpriteMesh: 0
   m_PixelsPerUnitMultiplier: 1
+--- !u!1 &1152718791126621497
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 2167077953023245377}
+  - component: {fileID: 162806742127742626}
+  m_Layer: 13
+  m_Name: CorpseEvidenceDetection
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &2167077953023245377
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1152718791126621497}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0.5792438, y: -0, z: -0, w: 0.8151544}
+  m_LocalPosition: {x: 0, y: 0.629, z: 0.034}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 4376067274006233943}
+  m_LocalEulerAnglesHint: {x: 70.795, y: 0, z: 0}
+--- !u!136 &162806742127742626
+CapsuleCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1152718791126621497}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 1
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 2
+  m_Radius: 0.5
+  m_Height: 2
+  m_Direction: 1
+  m_Center: {x: 0, y: 0, z: 0}
 --- !u!1 &1393821828804195267
 GameObject:
   m_ObjectHideFlags: 0
@@ -450,6 +505,7 @@ Transform:
   - {fileID: 6077753423373008634}
   - {fileID: 8880452875765842402}
   - {fileID: 1665330080342801024}
+  - {fileID: 2167077953023245377}
   - {fileID: 6109565269379541516}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
@@ -663,6 +719,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::EnemyCorpseController
   interactionText: Carry Body
   corpseInteractionObject: {fileID: 3726941425891155702}
+  corpseEvidenceCollider: {fileID: 162806742127742626}
   corpseRigidbody: {fileID: 806017952668750418}
   corpsePhysicalCollider: {fileID: 3673260374800036712}
   carryPositionOffset: {x: 0, y: -0.5, z: 0.8}
