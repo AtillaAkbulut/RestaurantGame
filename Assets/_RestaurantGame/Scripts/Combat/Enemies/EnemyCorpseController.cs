@@ -14,6 +14,7 @@ public class EnemyCorpseController : Interactable
     [SerializeField]
     private Collider corpsePhysicalCollider;
 
+
     [Header("Carry Pose")]
     [SerializeField]
     private Vector3 carryPositionOffset;
@@ -22,8 +23,9 @@ public class EnemyCorpseController : Interactable
     private Vector3 carryRotationOffset;
 
     [Header("Blood Evidence")]
-    [SerializeField]
-    private BloodEvidence bloodPrefab;
+    [SerializeField] private BloodEvidence bloodPrefab;
+    [SerializeField] private Transform bloodSpawnPoint;
+
 
     private CrimeEvidenceManager evidenceManager;
 
@@ -34,7 +36,6 @@ public class EnemyCorpseController : Interactable
 
     public bool IsCorpse => isCorpse;
     public bool IsBeingCarried => isBeingCarried;
-
 
 
 
@@ -132,7 +133,9 @@ public class EnemyCorpseController : Interactable
         hasSpawnedBlood = true;
 
         Vector3 spawnPosition =
-            transform.position;
+            bloodSpawnPoint != null
+                ? bloodSpawnPoint.position
+                : transform.position;
 
         Quaternion spawnRotation =
             Quaternion.Euler(
@@ -148,32 +151,25 @@ public class EnemyCorpseController : Interactable
         );
     }
 
-    public void AttachToPlayer(
-        Transform carryPoint)
+    public void AttachToPlayer(Transform carryPoint)
     {
-        if (!isCorpse ||
-            isBeingCarried ||
-            carryPoint == null)
-        {
+        if (!isCorpse || isBeingCarried || carryPoint == null)
             return;
-        }
 
         SpawnBloodIfNeeded();
 
-        isBeingCarried = true;
+        
+        
 
+        isBeingCarried = true;
         SetInteractionActive(false);
 
         if (corpseRigidbody != null)
         {
-            // Sadece dynamic durumdaysa velocity yazabiliriz.
             if (!corpseRigidbody.isKinematic)
             {
-                corpseRigidbody.linearVelocity =
-                    Vector3.zero;
-
-                corpseRigidbody.angularVelocity =
-                    Vector3.zero;
+                corpseRigidbody.linearVelocity = Vector3.zero;
+                corpseRigidbody.angularVelocity = Vector3.zero;
             }
 
             corpseRigidbody.isKinematic = true;
@@ -181,64 +177,40 @@ public class EnemyCorpseController : Interactable
         }
 
         if (corpsePhysicalCollider != null)
-        {
-            corpsePhysicalCollider.enabled =
-                false;
-        }
+            corpsePhysicalCollider.enabled = false;
 
+        transform.SetParent(carryPoint);
 
-
-        transform.SetParent(
-            carryPoint
-        );
-
-        transform.localPosition =
-            carryPositionOffset;
-
-        transform.localRotation =
-            Quaternion.Euler(
-                carryRotationOffset
-            );
+        transform.localPosition = carryPositionOffset;
+        transform.localRotation = Quaternion.Euler(carryRotationOffset);
     }
 
-    public void DropCorpse(
-        Vector3 position)
+    public void DropCorpse(Vector3 position)
     {
-        if (!isCorpse ||
-            !isBeingCarried)
-        {
+        if (!isCorpse || !isBeingCarried)
             return;
-        }
 
-        transform.SetParent(
-            null,
-            true
-        );
+        transform.SetParent(null, true);
+        transform.position = position;
 
-        transform.position =
-            position;
+        // SADECE X'i sýfýrla.
+        // Y ve Z o anda neyse öyle kalýr.
+        Vector3 rotation = transform.eulerAngles;
+        rotation.x = 0f;
+        transform.eulerAngles = rotation;
 
         isBeingCarried = false;
 
         if (corpsePhysicalCollider != null)
-        {
-            corpsePhysicalCollider.enabled =
-                true;
-        }
+            corpsePhysicalCollider.enabled = true;
 
         if (corpseRigidbody != null)
         {
-            corpseRigidbody.isKinematic =
-                false;
+            corpseRigidbody.isKinematic = false;
+            corpseRigidbody.useGravity = true;
 
-            corpseRigidbody.useGravity =
-                true;
-
-            corpseRigidbody.linearVelocity =
-                Vector3.zero;
-
-            corpseRigidbody.angularVelocity =
-                Vector3.zero;
+            corpseRigidbody.linearVelocity = Vector3.zero;
+            corpseRigidbody.angularVelocity = Vector3.zero;
         }
 
         SetInteractionActive(true);

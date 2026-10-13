@@ -109,13 +109,20 @@ public class CustomerTableController : MonoBehaviour
 
     public bool HasReachedTable()
     {
-        if (currentTable == null ||
-            navigation == null)
+        if (currentTable == null || navigation == null)
         {
+            Debug.LogWarning("TABLE: Table veya Navigation NULL!");
             return false;
         }
 
-        return navigation.HasReachedDestination();
+        bool reached = navigation.HasReachedDestination();
+
+        Debug.Log(
+            $"TABLE: Reached={reached}, " +
+            $"Distance={Vector3.Distance(transform.position, currentTable.ApproachPoint.position):F2}"
+        );
+
+        return reached;
     }
 
     public IEnumerator SitRoutine()
@@ -140,6 +147,7 @@ public class CustomerTableController : MonoBehaviour
         // Animasyonu daha en baþta baþlat.
         if (animationController != null)
         {
+            Debug.Log("CUSTOMER: SetSeated(true) çaðrýldý!");
             animationController.SetSeated(true);
         }
 

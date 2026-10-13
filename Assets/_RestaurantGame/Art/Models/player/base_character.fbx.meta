@@ -60,11 +60,11 @@ ModelImporter:
       maskSource: {instanceID: 0}
       additiveReferencePoseFrame: 0
     - serializedVersion: 16
-      name: metarig|jump
-      takeName: metarig|jump
+      name: metarig|dash
+      takeName: metarig|dash
       internalID: -8284908221344111450
       firstFrame: 0
-      lastFrame: 10
+      lastFrame: 23
       wrapMode: 0
       orientationOffsetY: 0
       level: 0
@@ -89,11 +89,11 @@ ModelImporter:
       maskSource: {instanceID: 0}
       additiveReferencePoseFrame: 0
     - serializedVersion: 16
-      name: metarig|run
-      takeName: metarig|run
+      name: metarig|walk
+      takeName: metarig|walk
       internalID: -5297019649661602221
       firstFrame: 0
-      lastFrame: 11
+      lastFrame: 16
       wrapMode: 0
       orientationOffsetY: 0
       level: 0
@@ -118,11 +118,11 @@ ModelImporter:
       maskSource: {instanceID: 0}
       additiveReferencePoseFrame: 0
     - serializedVersion: 16
-      name: metarig|carry_run
-      takeName: metarig|carry_run
+      name: metarig|carry_walk
+      takeName: metarig|carry_walk
       internalID: -4449554624550845314
       firstFrame: 0
-      lastFrame: 11
+      lastFrame: 16
       wrapMode: 0
       orientationOffsetY: 0
       level: 0
@@ -130,7 +130,7 @@ ModelImporter:
       loop: 0
       hasAdditiveReferencePose: 0
       loopTime: 1
-      loopBlend: 0
+      loopBlend: 1
       loopBlendOrientation: 0
       loopBlendPositionY: 0
       loopBlendPositionXZ: 0
@@ -159,7 +159,7 @@ ModelImporter:
       loop: 0
       hasAdditiveReferencePose: 0
       loopTime: 1
-      loopBlend: 0
+      loopBlend: 1
       loopBlendOrientation: 0
       loopBlendPositionY: 0
       loopBlendPositionXZ: 0
@@ -188,7 +188,7 @@ ModelImporter:
       loop: 0
       hasAdditiveReferencePose: 0
       loopTime: 1
-      loopBlend: 0
+      loopBlend: 1
       loopBlendOrientation: 0
       loopBlendPositionY: 0
       loopBlendPositionXZ: 0
@@ -205,11 +205,11 @@ ModelImporter:
       maskSource: {instanceID: 0}
       additiveReferencePoseFrame: 0
     - serializedVersion: 16
-      name: metarig|gun_run
-      takeName: metarig|gun_run
+      name: metarig|gun_walk
+      takeName: metarig|gun_walk
       internalID: -7823949780052651715
       firstFrame: 0
-      lastFrame: 11
+      lastFrame: 16
       wrapMode: 0
       orientationOffsetY: 0
       level: 0

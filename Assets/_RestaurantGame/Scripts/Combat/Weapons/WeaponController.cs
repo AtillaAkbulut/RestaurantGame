@@ -95,20 +95,31 @@ public class WeaponController : MonoBehaviour
         }
     }
 
+
     private void FireProjectile()
     {
-        Vector3 direction =
-            aimController.AimDirection;
+        if (!aimController.HasAimPoint)
+            return;
 
+        Vector3 muzzlePosition = muzzlePoint.position;
+        Vector3 targetPoint = aimController.AimPoint;
+
+        // Namlu ile hedef arasýndaki yatay yön.
+        Vector3 direction = targetPoint - muzzlePosition;
         direction.y = 0f;
 
-        if (direction.sqrMagnitude <
-            0.001f)
-        {
+        if (direction.sqrMagnitude < 0.01f)
             return;
-        }
 
         direction.Normalize();
+
+        // Scene View: yeþil çizgi merminin gideceði yön.
+        Debug.DrawRay(
+            muzzlePosition,
+            direction * weaponDefinition.Range,
+            Color.green,
+            2f
+        );
 
         if (TryGetMuzzleObstruction(
                 out RaycastHit obstructionHit))
@@ -123,14 +134,11 @@ public class WeaponController : MonoBehaviour
             return;
         }
 
-        Projectile projectile =
-            Instantiate(
-                projectilePrefab,
-                muzzlePoint.position,
-                Quaternion.LookRotation(
-                    direction
-                )
-            );
+        Projectile projectile = Instantiate(
+            projectilePrefab,
+            muzzlePosition,
+            Quaternion.LookRotation(direction)
+        );
 
         projectile.Initialize(
             direction,
@@ -139,6 +147,7 @@ public class WeaponController : MonoBehaviour
             transform
         );
     }
+
 
     private bool TryGetMuzzleObstruction(
     out RaycastHit obstructionHit)

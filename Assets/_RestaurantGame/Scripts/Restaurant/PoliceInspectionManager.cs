@@ -1,3 +1,4 @@
+using System;
 using System.Collections;
 using UnityEngine;
 
@@ -34,6 +35,9 @@ public class PoliceInspectionManager : MonoBehaviour
 
     private PoliceController activePolice;
     private Coroutine inspectionRoutine;
+
+    public event Action InspectionPassed;
+    public event Action InspectionFailed;
 
     public bool InspectionPending =>
         inspectionRoutine != null;
@@ -134,6 +138,8 @@ public class PoliceInspectionManager : MonoBehaviour
         Debug.Log("Police inspection passed.");
 
         activePolice = null;
+
+        InspectionPassed?.Invoke();
     }
 
     private void HandleEvidenceFound()
@@ -141,6 +147,8 @@ public class PoliceInspectionManager : MonoBehaviour
         Debug.Log(
             "Police found evidence. Inspection failed."
         );
+
+        InspectionFailed?.Invoke();
 
         if (playerHealth != null &&
             !playerHealth.IsDead)

@@ -192,19 +192,14 @@ public class EnemyNavigationController : MonoBehaviour
             );
     }
 
-    public bool HasReached(
-        Vector3 position,
-        float distance)
+    public bool HasReached(Vector3 position, float distance)
     {
-        if (!IsReady)
+        if (!IsReady || agent.pathPending)
             return false;
 
-        if (agent.pathPending)
-            return false;
+        Vector3 difference = transform.position - position;
+        difference.y = 0f;
 
-        return Vector3.Distance(
-            transform.position,
-            position
-        ) <= distance;
+        return difference.sqrMagnitude <= distance * distance;
     }
 }

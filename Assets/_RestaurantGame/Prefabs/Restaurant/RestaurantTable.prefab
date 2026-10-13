@@ -1000,18 +1000,6 @@ PrefabInstance:
     - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: 106e9abb0e6d1b54a8b7a3fcd354ba30, type: 3}
       insertIndex: -1
       addedObject: {fileID: 931271052673503399}
-    - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: 106e9abb0e6d1b54a8b7a3fcd354ba30, type: 3}
-      insertIndex: -1
-      addedObject: {fileID: 2395373351328151278}
-    - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: 106e9abb0e6d1b54a8b7a3fcd354ba30, type: 3}
-      insertIndex: -1
-      addedObject: {fileID: 5059689383712600983}
-    - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: 106e9abb0e6d1b54a8b7a3fcd354ba30, type: 3}
-      insertIndex: -1
-      addedObject: {fileID: 1953106002898456766}
-    - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: 106e9abb0e6d1b54a8b7a3fcd354ba30, type: 3}
-      insertIndex: -1
-      addedObject: {fileID: 5864875741796893614}
   m_SourcePrefab: {fileID: 100100000, guid: 106e9abb0e6d1b54a8b7a3fcd354ba30, type: 3}
 --- !u!1 &6144336272763186330 stripped
 GameObject:
@@ -1039,77 +1027,8 @@ BoxCollider:
   serializedVersion: 3
   m_Size: {x: 2.270138, y: 1.6955504, z: 3.9406843}
   m_Center: {x: -0.015120307, y: 0.7106717, z: 0.88063455}
---- !u!114 &2395373351328151278
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 6144336272763186330}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 5938065cf0406e64196fc5ed373042eb, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::RestaurantTable
-  interactionText: Interact
-  approachPoint: {fileID: 3189894369282140017}
-  seatPoint: {fileID: 7390998179810379043}
-  servingSlot: {fileID: 6257441323489680428}
-  cleaningInteraction: {fileID: 5864875741796893614}
-  isDirty: 0
-  dishwashingStation: {fileID: 0}
---- !u!114 &5059689383712600983
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 6144336272763186330}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 48372f83f78466f42a257045e9e404f7, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::RestaurantTableVisual
-  table: {fileID: 2395373351328151278}
-  targetRenderer: {fileID: 7387094215510230788}
-  cleanMaterial: {fileID: 2100000, guid: 8a7aaa59eaad0644ca80b55609e09527, type: 2}
-  dirtyMaterial: {fileID: 2100000, guid: ade8626660014cf458c32b7dbab346f6, type: 2}
---- !u!114 &1953106002898456766
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 6144336272763186330}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 3f230b3e24cdbf342a79c00d0ab47dd9, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::CleaningProgressUI
-  holdInteraction: {fileID: 5864875741796893614}
-  uiRoot: {fileID: 605343581561304312}
-  slider: {fileID: 1369980482983683253}
---- !u!114 &5864875741796893614
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 6144336272763186330}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 8842765bab8ac0547b2d581baabe0745, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::HoldInteraction
-  requiredDuration: 4
-  repeatWhileHeld: 0
 --- !u!4 &6777567681419195936 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: -8679921383154817045, guid: 106e9abb0e6d1b54a8b7a3fcd354ba30, type: 3}
-  m_PrefabInstance: {fileID: 6450413164064788939}
-  m_PrefabAsset: {fileID: 0}
---- !u!23 &7387094215510230788 stripped
-MeshRenderer:
-  m_CorrespondingSourceObject: {fileID: -4683669308469848369, guid: 106e9abb0e6d1b54a8b7a3fcd354ba30, type: 3}
   m_PrefabInstance: {fileID: 6450413164064788939}
   m_PrefabAsset: {fileID: 0}

@@ -34,7 +34,7 @@ public class EnemyController : MonoBehaviour
     [SerializeField] private float holdMaxDistance = 8f;
     [SerializeField] private float holdStoppingDistance = 5f;
 
-    private EnemyState currentState;
+    [SerializeField] private EnemyState currentState;
 
     public EnemyState CurrentState => currentState;
     public EnemyCombatRole CombatRole => combatRole;
