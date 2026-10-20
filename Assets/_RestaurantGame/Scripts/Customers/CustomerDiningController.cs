@@ -36,29 +36,21 @@ public class CustomerDiningController : MonoBehaviour
         wallet = restaurantWallet;
     }
 
-    public IEnumerator DiningRoutine(
-        ItemDefinition orderedItem)
+
+    public IEnumerator DiningRoutine(Order completedOrder)
     {
         if (animationController != null)
-        {
             animationController.SetEating(true);
-        }
 
-        yield return new WaitForSeconds(
-            eatingDuration
-        );
+        yield return new WaitForSeconds(eatingDuration);
 
         if (animationController != null)
-        {
             animationController.SetEating(false);
-        }
 
         FinishEating();
-
-        ProcessPayment(
-            orderedItem
-        );
+        ProcessPayment(completedOrder);
     }
+
 
     public void StopEatingAnimation()
     {
@@ -68,74 +60,66 @@ public class CustomerDiningController : MonoBehaviour
         }
     }
 
+
+
     private void FinishEating()
     {
         if (tableController == null)
             return;
 
-        RestaurantTable table =
-            tableController.CurrentTable;
+        RestaurantTable table = tableController.CurrentTable;
 
         if (table == null)
             return;
 
-        ItemSlot servingSlot =
-            table.ServingSlot;
-
-        if (servingSlot == null ||
-            !servingSlot.IsOccupied)
+        foreach (Carryable plate in table.AcceptedPlates)
         {
-            return;
+            ConsumeAcceptedPlate(plate, table);
         }
+    }
 
-        Carryable plate =
-            servingSlot.CurrentItem;
-
-        if (plate == null)
+    private void ConsumeAcceptedPlate(
+        Carryable plate,
+        RestaurantTable table)
+    {
+        if (plate == null || table == null)
             return;
 
-        ItemSlot foodSlot =
-            plate.GetComponent<ItemSlot>();
+        ItemSlot foodSlot = plate.GetComponent<ItemSlot>();
 
-        if (foodSlot != null &&
-            foodSlot.IsOccupied)
+        if (foodSlot != null && foodSlot.IsOccupied)
         {
-            Carryable food =
-                foodSlot.TakeItem();
+            Carryable food = foodSlot.TakeItem();
 
             if (food != null)
-            {
-                Destroy(
-                    food.gameObject
-                );
-            }
+                Destroy(food.gameObject);
         }
 
-        DishState dishState =
-            plate.GetComponent<DishState>();
+        DishState dishState = plate.GetComponent<DishState>();
 
         if (dishState != null)
         {
             dishState.SetDirty();
+            table.SetDirty(true);
         }
-
-        table.SetDirty(true);
     }
 
-    private void ProcessPayment(
-        ItemDefinition orderedItem)
+
+
+
+    private void ProcessPayment(Order completedOrder)
     {
-        if (!paysForFood)
+        if (!paysForFood ||
+            wallet == null ||
+            completedOrder == null)
             return;
 
-        if (wallet == null)
-            return;
+        wallet.AddMoney(completedOrder.TotalPrice);
 
-        if (orderedItem == null)
-            return;
-
-        wallet.AddMoney(
-            orderedItem.SellPrice
+        Debug.Log(
+            $"[PAYMENT] {completedOrder.Customer.name} | " +
+            $"Total: {completedOrder.TotalPrice}"
         );
     }
+
 }

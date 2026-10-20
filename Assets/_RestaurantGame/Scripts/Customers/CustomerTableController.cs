@@ -117,10 +117,7 @@ public class CustomerTableController : MonoBehaviour
 
         bool reached = navigation.HasReachedDestination();
 
-        Debug.Log(
-            $"TABLE: Reached={reached}, " +
-            $"Distance={Vector3.Distance(transform.position, currentTable.ApproachPoint.position):F2}"
-        );
+        
 
         return reached;
     }

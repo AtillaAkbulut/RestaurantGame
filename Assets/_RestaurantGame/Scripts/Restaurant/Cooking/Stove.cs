@@ -27,26 +27,34 @@ public class Stove : Interactable
         TryTakeFromStove(carryController);
     }
 
+
     private void TryPlaceHeldItem(PlayerCarryController carryController)
     {
-        // Stove boþsa eldeki itemý stove slotuna vermeyi dene.
         if (!panSlot.IsOccupied)
         {
             carryController.TryGiveItem(panSlot);
             return;
         }
 
-        // Stove'da Pan varsa,
-        // Pan'ýn içindeki FoodSlot'a item koymayý dene.
         Carryable pan = panSlot.CurrentItem;
-
         ItemSlot panFoodSlot = pan.GetComponent<ItemSlot>();
 
         if (panFoodSlot == null)
             return;
 
-        carryController.TryGiveItem(panFoodSlot);
+        Carryable heldItem = carryController.CurrentItem;
+
+        bool placed = carryController.TryGiveItem(panFoodSlot);
+
+        if (!placed || heldItem == null)
+            return;
+
+        EggVisual eggVisual = heldItem.GetComponent<EggVisual>();
+
+        if (eggVisual != null)
+            eggVisual.CrackEgg();
     }
+
 
     private void TryTakeFromStove(PlayerCarryController carryController)
     {

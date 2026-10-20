@@ -1,3 +1,5 @@
+using System.Collections.Generic;
+
 public enum OrderStatus
 {
     WaitingForPickup,
@@ -10,29 +12,84 @@ public enum OrderStatus
 public class Order
 {
     public CustomerController Customer { get; }
-    public ItemDefinition RequestedItem { get; }
+
+    private readonly List<OrderItem> items = new();
+
+    public IReadOnlyList<OrderItem> Items => items;
+    public int TotalCount => items.Count;
+
+    public int DeliveredCount
+    {
+        get
+        {
+            int count = 0;
+
+            foreach (OrderItem item in items)
+            {
+                if (item.IsDelivered)
+                    count++;
+            }
+
+            return count;
+        }
+    }
+
+    public bool IsFullyDelivered =>
+        TotalCount > 0 && DeliveredCount == TotalCount;
+
+    public int TotalPrice
+    {
+        get
+        {
+            int total = 0;
+
+            foreach (OrderItem item in items)
+                total += item.Definition.SellPrice;
+
+            return total;
+        }
+    }
 
     public float RemainingTime { get; private set; }
     public OrderStatus Status { get; private set; }
 
     public Order(
         CustomerController customer,
-        ItemDefinition requestedItem,
+        IReadOnlyList<ItemDefinition> requestedItems,
         float duration)
     {
         Customer = customer;
-        RequestedItem = requestedItem;
         RemainingTime = duration;
-
         Status = OrderStatus.WaitingForPickup;
+
+        foreach (ItemDefinition definition in requestedItems)
+        {
+            if (definition != null)
+                items.Add(new OrderItem(definition));
+        }
     }
 
     public void MarkTaken()
     {
-        if (Status != OrderStatus.WaitingForPickup)
-            return;
+        if (Status == OrderStatus.WaitingForPickup)
+            Status = OrderStatus.WaitingForFood;
+    }
 
-        Status = OrderStatus.WaitingForFood;
+    public bool TryDeliver(ItemDefinition definition)
+    {
+        if (Status != OrderStatus.WaitingForFood)
+            return false;
+
+        foreach (OrderItem item in items)
+        {
+            if (item.IsDelivered || item.Definition != definition)
+                continue;
+
+            item.MarkDelivered();
+            return true;
+        }
+
+        return false;
     }
 
     public void Tick(float deltaTime)
@@ -51,10 +108,11 @@ public class Order
 
     public void Complete()
     {
-        if (Status != OrderStatus.WaitingForFood)
-            return;
-
-        Status = OrderStatus.Completed;
+        if (Status == OrderStatus.WaitingForFood &&
+            IsFullyDelivered)
+        {
+            Status = OrderStatus.Completed;
+        }
     }
 
     public void Cancel()

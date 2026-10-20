@@ -9,12 +9,27 @@ public enum TableOccupancyState
 
 public class RestaurantTable : Interactable, IHoldInteractable
 {
+
+    private readonly System.Collections.Generic.List<Carryable>
+        acceptedPlates = new();
+
+    public System.Collections.Generic.IReadOnlyList<Carryable>
+        AcceptedPlates => acceptedPlates;
+
+
+
     [Header("Customer Points")]
     [SerializeField] private Transform approachPoint;
     [SerializeField] private Transform seatPoint;
 
     [Header("Serving")]
-    [SerializeField] private ItemSlot servingSlot;
+    [SerializeField] private ItemSlot servingSlot1;
+    [SerializeField] private ItemSlot servingSlot2;
+
+    public ItemSlot ServingSlot => servingSlot1;
+
+    public ItemSlot ServingSlot1 => servingSlot1;
+    public ItemSlot ServingSlot2 => servingSlot2;
 
     [Header("Cleaning")]
     [SerializeField] private HoldInteraction cleaningInteraction;
@@ -31,8 +46,6 @@ public class RestaurantTable : Interactable, IHoldInteractable
 
     public Transform ApproachPoint => approachPoint;
     public Transform SeatPoint => seatPoint;
-
-    public ItemSlot ServingSlot => servingSlot;
 
     public TableOccupancyState OccupancyState =>
         occupancyState;
@@ -66,6 +79,7 @@ public class RestaurantTable : Interactable, IHoldInteractable
         if (cleaningInteraction != null)
             cleaningInteraction.Completed -= OnCleaningCompleted;
     }
+
     public override void Interact(PlayerInteractor interactor)
     {
         PlayerCarryController carryController =
@@ -79,23 +93,68 @@ public class RestaurantTable : Interactable, IHoldInteractable
             if (!CanPlaceServingItem())
                 return;
 
+            ItemSlot targetSlot = GetEmptyServingSlot();
+
+            if (targetSlot == null)
+                return;
+
             bool placed =
-                carryController.TryGiveItem(servingSlot);
+                carryController.TryGiveItem(targetSlot);
 
             if (placed)
-                TryValidateServedFood();
+                TryValidateServedFood(targetSlot);
 
             return;
         }
 
-        if (servingSlot.IsOccupied)
-        {
-            if (!CanTakeServingItem())
-                return;
 
-            carryController.TryTakeItem(servingSlot);
+        if (!CanTakeServingItem())
+            return;
+
+        ItemSlot sourceSlot = GetOccupiedServingSlot();
+
+        if (sourceSlot == null)
+            return;
+
+        Carryable plate = sourceSlot.CurrentItem;
+
+        if (plate != null &&
+            acceptedPlates.Contains(plate) &&
+            currentCustomer != null &&
+            currentCustomer.CurrentState == CustomerState.WaitingForFood)
+        {
+            return;
         }
+
+        carryController.TryTakeItem(sourceSlot);
+
     }
+
+
+    private ItemSlot GetEmptyServingSlot()
+    {
+        if (servingSlot1 != null && !servingSlot1.IsOccupied)
+            return servingSlot1;
+
+        if (servingSlot2 != null && !servingSlot2.IsOccupied)
+            return servingSlot2;
+
+        return null;
+    }
+
+    private ItemSlot GetOccupiedServingSlot()
+    {
+        // Son yerleþtirilen tabaðý önce almayý tercih ediyoruz.
+        if (servingSlot2 != null && servingSlot2.IsOccupied)
+            return servingSlot2;
+
+        if (servingSlot1 != null && servingSlot1.IsOccupied)
+            return servingSlot1;
+
+        return null;
+    }
+
+
 
     public bool TryReserve(CustomerController customer)
     {
@@ -121,12 +180,15 @@ public class RestaurantTable : Interactable, IHoldInteractable
             TableOccupancyState.Occupied;
     }
 
+
     public void ReleaseCustomer()
     {
+        acceptedPlates.Clear();
+
         currentCustomer = null;
-        occupancyState =
-            TableOccupancyState.Available;
+        occupancyState = TableOccupancyState.Available;
     }
+
 
     public void SetDirty(bool dirty)
     {
@@ -151,40 +213,44 @@ public class RestaurantTable : Interactable, IHoldInteractable
                CustomerState.Eating;
     }
 
-    private void TryValidateServedFood()
+
+
+
+    private void TryValidateServedFood(ItemSlot servingSlot)
     {
-        if (currentCustomer == null)
+        if (currentCustomer == null ||
+            servingSlot == null ||
+            !servingSlot.IsOccupied)
             return;
 
-        if (!servingSlot.IsOccupied)
-            return;
-
-        Carryable servedPlate =
-            servingSlot.CurrentItem;
+        Carryable servedPlate = servingSlot.CurrentItem;
 
         if (servedPlate == null)
             return;
 
-        ItemDefinition servedFoodDefinition = null;
-
         ItemSlot foodSlot =
             servedPlate.GetComponent<ItemSlot>();
 
-        if (foodSlot != null &&
-            foodSlot.IsOccupied)
+        Carryable servedFood = null;
+
+        if (foodSlot != null && foodSlot.IsOccupied)
+            servedFood = foodSlot.CurrentItem;
+
+        bool accepted = currentCustomer.TryReceiveFood(servedFood);
+
+        if (accepted && !acceptedPlates.Contains(servedPlate))
         {
-            Carryable foodItem =
-                foodSlot.CurrentItem;
+            acceptedPlates.Add(servedPlate);
 
-            if (foodItem != null)
-                servedFoodDefinition =
-                    foodItem.Definition;
+            Debug.Log(
+                $"[TABLE] Accepted plate registered. " +
+                $"Count: {acceptedPlates.Count}"
+            );
         }
-
-        currentCustomer.TryReceiveFood(
-            servedFoodDefinition
-        );
     }
+
+
+
 
     public bool CanStartHold(PlayerInteractor interactor)
     {
@@ -222,12 +288,19 @@ public class RestaurantTable : Interactable, IHoldInteractable
         cleaningInteraction.ResetProgress();
     }
 
+
     private void SendDirtyPlateToDishwashing()
     {
-        if (servingSlot == null || !servingSlot.IsOccupied)
+        SendDirtyPlateFromSlot(servingSlot1);
+        SendDirtyPlateFromSlot(servingSlot2);
+    }
+
+    private void SendDirtyPlateFromSlot(ItemSlot slot)
+    {
+        if (slot == null || !slot.IsOccupied)
             return;
 
-        Carryable plate = servingSlot.CurrentItem;
+        Carryable plate = slot.CurrentItem;
 
         if (plate == null)
             return;
@@ -238,7 +311,7 @@ public class RestaurantTable : Interactable, IHoldInteractable
         if (dishState == null || !dishState.IsDirty)
             return;
 
-        plate = servingSlot.TakeItem();
+        plate = slot.TakeItem();
 
         if (plate == null)
             return;
@@ -248,4 +321,5 @@ public class RestaurantTable : Interactable, IHoldInteractable
 
         Destroy(plate.gameObject);
     }
+
 }

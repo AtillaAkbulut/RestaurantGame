@@ -13,6 +13,8 @@ MonoBehaviour:
   m_Name: RawSteak
   m_EditorClassIdentifier: Assembly-CSharp::ItemDefinition
   itemName: RawSteak
-  icon: {fileID: 21300000, guid: c76143cb8a1b1324cbf81511d069ee7e, type: 3}
+  icon: {fileID: 21300000, guid: 8691d14a30ec7cd409ecc1b7ce927644, type: 3}
   allowedSlotTypes: 0200000003000000
   sellPrice: 75
+  throwDamage: 10
+  throwForce: 10

@@ -7,7 +7,8 @@ public enum ItemSlotType
     Pan,
     Plate,
     Counter,
-    Table
+    Table,
+    ChoppingBoard
 }
 
 [CreateAssetMenu(

@@ -16,18 +16,26 @@ public class CustomerSpawner : MonoBehaviour
     private bool spawningEnabled = true;
 
     [ContextMenu("Spawn Customer")]
+    [ContextMenu("Spawn Customer")]
     public void SpawnCustomer()
     {
+        TrySpawnCustomer();
+    }
 
-        if (!spawningEnabled)
-            return;
+    public CustomerController TrySpawnCustomer()
+    {
+        if (!spawningEnabled ||
+            customerPrefab == null ||
+            spawnPoint == null)
+        {
+            return null;
+        }
 
-        CustomerController customer =
-            Instantiate(
-                customerPrefab,
-                spawnPoint.position,
-                spawnPoint.rotation
-            );
+        CustomerController customer = Instantiate(
+            customerPrefab,
+            spawnPoint.position,
+            spawnPoint.rotation
+        );
 
         customer.Initialize(
             tableRegistry,
@@ -35,6 +43,8 @@ public class CustomerSpawner : MonoBehaviour
             orderManager,
             wallet
         );
+
+        return customer;
     }
 
     public void SetSpawningEnabled(bool enabled)

@@ -1,5 +1,6 @@
 //CUSTOMER CONTROLLER
 
+using System;
 using System.Collections;
 using UnityEngine;
 
@@ -41,15 +42,29 @@ public class CustomerController : Interactable
 
     private CustomerManager customerManager;
 
+    public event Action<CustomerController, CustomerResult>
+    ResultReported;
+
+    private bool hasReportedResult;
+
+    public bool HasReportedResult => hasReportedResult;
+
+    private void ReportResult(CustomerResult result)
+    {
+        if (hasReportedResult)
+            return;
+
+        hasReportedResult = true;
+
+        ResultReported?.Invoke(this, result);
+    }
+
 
     public Order CurrentOrder =>
-    orderController != null
-        ? orderController.CurrentOrder
-        : null;
-    public ItemDefinition RequestedItem =>
-    orderController != null
-        ? orderController.RequestedItem
-        : null;
+        orderController != null
+            ? orderController.CurrentOrder
+            : null;
+
 
     private float tableSearchTimer;
 
@@ -169,6 +184,8 @@ public class CustomerController : Interactable
         diningController?.StopEatingAnimation();
 
         orderController?.CancelCurrentOrder();
+
+        ReportResult(CustomerResult.FledEncounter);
 
         tableController?.ReleaseTable();
 
@@ -418,6 +435,7 @@ public class CustomerController : Interactable
             wrongOrderReactionDuration
         );
 
+        ReportResult(CustomerResult.DirtyTableTimeout);
         StartCoroutine(StandUpRoutine());
     }
 
@@ -504,74 +522,74 @@ public class CustomerController : Interactable
 
         orderController?.HandleOrderFailed();
 
+        ReportResult(CustomerResult.OrderFailed);
+
         StartCoroutine(
             StandUpRoutine()
         );
     }
 
-    public bool TryReceiveFood(
-    ItemDefinition servedItem)
+
+
+    public bool TryReceiveFood(Carryable servedFood)
     {
-        if (currentState !=
-            CustomerState.WaitingForFood)
-        {
+        if (currentState != CustomerState.WaitingForFood)
             return false;
-        }
 
         if (orderController == null)
             return false;
 
         CustomerFoodResult result =
             orderController.TryReceiveFood(
-                servedItem,
+                servedFood,
                 out ItemDefinition completedItem
             );
 
         switch (result)
         {
+            case CustomerFoodResult.Partial:
+                // Sipariþ devam ediyor.
+                // Müþteri henüz yemek yemeye baþlamaz.
+                return true;
+
             case CustomerFoodResult.Correct:
-
-                StartCoroutine(
-                    EatingRoutine(
-                        completedItem
-                    )
-                );
-
+                StartCoroutine(EatingRoutine(completedItem));
                 return true;
 
             case CustomerFoodResult.Wrong:
-
-                StartCoroutine(
-                    WrongOrderRoutine()
-                );
-
+                StartCoroutine(WrongOrderRoutine());
                 return false;
 
             case CustomerFoodResult.None:
             default:
-
                 return false;
         }
     }
 
-    private IEnumerator EatingRoutine(
-    ItemDefinition orderedItem)
-    {
-        currentState =
-            CustomerState.Eating;
 
-        if (diningController != null)
+
+
+    private IEnumerator EatingRoutine(ItemDefinition orderedItem)
+    {
+        currentState = CustomerState.Eating;
+
+        Order completedOrder =
+            orderController != null
+                ? orderController.CompletedOrder
+                : null;
+
+        if (diningController != null && completedOrder != null)
         {
-            yield return
-                diningController.DiningRoutine(
-                    orderedItem
-                );
+            yield return diningController.DiningRoutine(
+                completedOrder
+            );
+
+            ReportResult(CustomerResult.Served);
         }
 
-        StartCoroutine(
-            StandUpRoutine()
-        );
+        StartCoroutine(StandUpRoutine());
     }
+
 
     private IEnumerator WrongOrderRoutine()
     {
@@ -593,6 +611,8 @@ public class CustomerController : Interactable
         yield return new WaitForSeconds(
             wrongOrderReactionDuration
         );
+
+        ReportResult(CustomerResult.WrongOrder);
 
         StartCoroutine(
             StandUpRoutine()

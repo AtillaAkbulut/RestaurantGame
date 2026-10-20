@@ -1,0 +1,42 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: bfd764930a5ac334b85265abde0d805b, type: 3}
+  m_Name: DC_Day01
+  m_EditorClassIdentifier: Assembly-CSharp::DayConfig
+  dayNumber: 1
+  requiredSuccessfulServes: 6
+  maxReplacementCustomers: 0
+  events:
+  - eventType: 0
+    customerCount: 2
+    spawnInterval: 20
+    frontEnemyCount: 0
+    backEnemyCount: 0
+    minimumDayTime: 0
+    maximumDayTime: 0
+    requiredSuccessfulServes: 1
+  - eventType: 1
+    customerCount: 0
+    spawnInterval: 0
+    frontEnemyCount: 2
+    backEnemyCount: 0
+    minimumDayTime: 40
+    maximumDayTime: 60
+    requiredSuccessfulServes: 1
+  - eventType: 0
+    customerCount: 3
+    spawnInterval: 15
+    frontEnemyCount: 0
+    backEnemyCount: 0
+    minimumDayTime: 0
+    maximumDayTime: 0
+    requiredSuccessfulServes: 0

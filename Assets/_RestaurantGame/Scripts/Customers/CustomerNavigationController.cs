@@ -76,13 +76,7 @@ public class CustomerNavigationController : MonoBehaviour
                 currentDestination
             );
 
-        Debug.Log(
-            $"Root-Agent: {Vector3.Distance(transform.position, agent.nextPosition):F2}, " +
-            $"Root-Target: {Vector3.Distance(transform.position, currentDestination):F2}, " +
-            $"Agent-Target: {Vector3.Distance(agent.nextPosition, currentDestination):F2}, " +
-            $"Remaining: {agent.remainingDistance:F2}, " +
-            $"Path: {agent.pathStatus}"
-        );
+        
 
         if (distance > arrivalDistance)
             return false;
