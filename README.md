@@ -9,7 +9,7 @@
     <img src="https://img.shields.io/badge/Input-Input%20System-555555?style=flat-square" alt="Input System" />
   </p>
   <p><a href="#about">About</a> · <a href="#features">Features</a> · <a href="#screenshots">Screenshots</a> · <a href="#getting-started">Getting Started</a></p>
-  <img src="screenshots/gameplay.png" alt="Restaurant gameplay" width="100%" />
+  <img src="screenshots/vlcsnap-2026-12-13-14h25m38s500.png" alt="Restaurant gameplay" width="100%" />
 </div>
 
 ## About
@@ -33,8 +33,32 @@ Restaurant Game combines restaurant management with top-down action. Prepare mea
 
 <table>
   <tr>
-    <td width="50%" align="center"><img src="screenshots/cooking.png" alt="Cooking gameplay" width="100%" /><br/><sub>Food Preparation</sub></td>
-    <td width="50%" align="center"><img src="screenshots/combat.png" alt="Combat gameplay" width="100%" /><br/><sub>Combat Encounters</sub></td>
+    <td width="50%" align="center"><img src="screenshots/vlcsnap-2026-12-13-14h25m38s500.png" alt="Gameplay screenshot 1" width="100%" /></td>
+    <td width="50%" align="center"><img src="screenshots/vlcsnap-2026-12-13-14h25m45s452.png" alt="Gameplay screenshot 2" width="100%" /></td>
+  </tr>
+  <tr>
+    <td width="50%" align="center"><img src="screenshots/vlcsnap-2026-12-13-14h26m03s268.png" alt="Gameplay screenshot 3" width="100%" /></td>
+    <td width="50%" align="center"><img src="screenshots/vlcsnap-2026-12-13-14h26m07s430.png" alt="Gameplay screenshot 4" width="100%" /></td>
+  </tr>
+  <tr>
+    <td width="50%" align="center"><img src="screenshots/vlcsnap-2026-12-13-14h26m13s071.png" alt="Gameplay screenshot 5" width="100%" /></td>
+    <td width="50%" align="center"><img src="screenshots/vlcsnap-2026-12-13-14h26m38s639.png" alt="Gameplay screenshot 6" width="100%" /></td>
+  </tr>
+  <tr>
+    <td width="50%" align="center"><img src="screenshots/vlcsnap-2026-12-13-14h26m43s812.png" alt="Gameplay screenshot 7" width="100%" /></td>
+    <td width="50%" align="center"><img src="screenshots/vlcsnap-2026-12-13-14h27m08s761.png" alt="Gameplay screenshot 8" width="100%" /></td>
+  </tr>
+  <tr>
+    <td width="50%" align="center"><img src="screenshots/vlcsnap-2026-12-13-14h27m20s338.png" alt="Gameplay screenshot 9" width="100%" /></td>
+    <td width="50%" align="center"><img src="screenshots/vlcsnap-2026-12-13-14h27m24s973.png" alt="Gameplay screenshot 10" width="100%" /></td>
+  </tr>
+  <tr>
+    <td width="50%" align="center"><img src="screenshots/vlcsnap-2026-12-13-14h27m32s148.png" alt="Gameplay screenshot 11" width="100%" /></td>
+    <td width="50%" align="center"><img src="screenshots/vlcsnap-2026-12-13-14h27m34s919.png" alt="Gameplay screenshot 12" width="100%" /></td>
+  </tr>
+  <tr>
+    <td width="50%" align="center"><img src="screenshots/vlcsnap-2026-12-13-14h27m57s598.png" alt="Gameplay screenshot 13" width="100%" /></td>
+    <td width="50%" align="center"><img src="screenshots/vlcsnap-2026-12-13-14h28m02s608.png" alt="Gameplay screenshot 14" width="100%" /></td>
   </tr>
 </table>
 
